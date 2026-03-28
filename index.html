@@ -1,0 +1,3053 @@
+<!DOCTYPE html>
+<html lang="en" data-rebellion="false">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INGSOC — OCEANIA CITIZEN PORTAL | MINILUV REF: 8419-BB</title>
+<meta name="description" content="WAR IS PEACE. FREEDOM IS SLAVERY. IGNORANCE IS STRENGTH.">
+
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Oswald:wght@400;600;700&family=Special+Elite&family=VT323&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   CSS VARIABLES & RESET
+   ============================================================ */
+:root {
+  --black:       #000000;
+  --deep-black:  #030305;
+  --charcoal:    #0d0d0f;
+  --grey-dark:   #1a1a1e;
+  --grey-mid:    #2a2a2e;
+  --grey-light:  #444450;
+  --grey-text:   #8a8a96;
+  --red:         #b01020;
+  --red-bright:  #e01530;
+  --red-glow:    rgba(224,21,48,0.4);
+  --red-faint:   rgba(224,21,48,0.08);
+  --amber:       #c87400;
+  --amber-bright:#f09000;
+  --green-term:  #00ff41;
+  --green-dim:   #00a028;
+  --white:       #d8d8d0;
+  --white-bright:#f0f0e8;
+  --scanline:    rgba(0,0,0,0.35);
+  --font-mono:   'Share Tech Mono', 'Courier New', monospace;
+  --font-head:   'Oswald', 'Impact', sans-serif;
+  --font-type:   'Special Elite', 'Courier New', serif;
+  --font-term:   'VT323', monospace;
+  --crt-flicker: 0 0 5px rgba(224,21,48,0.3), 0 0 10px rgba(224,21,48,0.15);
+}
+
+*,*::before,*::after { margin:0; padding:0; box-sizing:border-box; }
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+  background: var(--deep-black);
+  cursor: crosshair;
+}
+
+body {
+  font-family: var(--font-mono);
+  background: var(--deep-black);
+  color: var(--white);
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* ============================================================
+   CRT OVERLAY (always on top)
+   ============================================================ */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    var(--scanline) 2px,
+    var(--scanline) 4px
+  );
+  pointer-events: none;
+  z-index: 9999;
+  animation: scanline-drift 8s linear infinite;
+  opacity: 0.25;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at center,
+    transparent 60%,
+    rgba(0,0,0,0.6) 100%
+  );
+  pointer-events: none;
+  z-index: 9998;
+}
+
+@keyframes scanline-drift {
+  0% { background-position: 0 0; }
+  100% { background-position: 0 100px; }
+}
+
+/* ============================================================
+   SCROLLBAR
+   ============================================================ */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--black); }
+::-webkit-scrollbar-thumb { background: var(--red); }
+::-webkit-scrollbar-thumb:hover { background: var(--red-bright); }
+
+/* ============================================================
+   SELECTION
+   ============================================================ */
+::selection {
+  background: var(--red);
+  color: var(--white-bright);
+}
+
+/* ============================================================
+   TOP STATUS BAR (Telescreen HUD)
+   ============================================================ */
+#telescreen-bar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 28px;
+  background: rgba(0,0,0,0.95);
+  border-bottom: 1px solid var(--red);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  z-index: 5000;
+  font-family: var(--font-term);
+  font-size: 15px;
+  color: var(--red-bright);
+  letter-spacing: 0.5px;
+}
+
+#telescreen-bar .ts-left { color: var(--green-term); }
+#telescreen-bar .ts-center {
+  color: var(--red-bright);
+  animation: blink 1.2s step-end infinite;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+#telescreen-bar .ts-right { color: var(--amber); }
+
+@keyframes blink { 50% { opacity: 0.2; } }
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+#main-nav {
+  position: fixed;
+  top: 28px; left: 0; right: 0;
+  height: 52px;
+  background: rgba(10,0,0,0.98);
+  border-bottom: 2px solid var(--red);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  z-index: 4999;
+  box-shadow: 0 4px 30px rgba(176,16,32,0.3);
+}
+
+.nav-logo {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--white-bright);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-logo .logo-eye {
+  width: 24px; height: 24px;
+  position: relative;
+  display: inline-block;
+}
+
+.nav-logo .logo-eye::before {
+  content: '◉';
+  color: var(--red-bright);
+  font-size: 22px;
+  animation: eye-pulse 3s ease-in-out infinite;
+}
+
+@keyframes eye-pulse {
+  0%,100% { opacity:1; transform: scale(1); }
+  50% { opacity:0.5; transform: scale(1.15); }
+}
+
+.nav-links {
+  display: flex;
+  gap: 0;
+  list-style: none;
+}
+
+.nav-links li a {
+  font-family: var(--font-head);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--grey-text);
+  text-decoration: none;
+  padding: 8px 12px;
+  display: block;
+  border-left: 1px solid var(--grey-dark);
+  transition: all 0.2s;
+  position: relative;
+}
+
+.nav-links li a::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--red-bright);
+  transform: scaleX(0);
+  transition: transform 0.2s;
+}
+
+.nav-links li a:hover,
+.nav-links li a.active {
+  color: var(--white-bright);
+  background: rgba(176,16,32,0.12);
+}
+
+.nav-links li a:hover::after,
+.nav-links li a.active::after {
+  transform: scaleX(1);
+}
+
+.nav-rebellion-btn {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--grey-mid);
+  border: 1px solid var(--grey-mid);
+  padding: 4px 8px;
+  cursor: pointer;
+  background: transparent;
+  letter-spacing: 1px;
+  opacity: 0.3;
+  transition: opacity 0.3s;
+  text-transform: uppercase;
+}
+
+.nav-rebellion-btn:hover { opacity: 0.6; }
+
+/* hamburger */
+#hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  padding: 6px;
+}
+#hamburger span {
+  width: 24px; height: 2px;
+  background: var(--red);
+  display: block;
+  transition: all 0.3s;
+}
+
+/* ============================================================
+   MOBILE NAV
+   ============================================================ */
+@media (max-width: 768px) {
+  #hamburger { display: flex; }
+  .nav-links {
+    position: fixed;
+    top: 80px; left: 0; right: 0;
+    flex-direction: column;
+    background: rgba(5,0,0,0.99);
+    border-bottom: 2px solid var(--red);
+    transform: translateY(-120%);
+    transition: transform 0.3s ease;
+    z-index: 4998;
+  }
+  .nav-links.open { transform: translateY(0); }
+  .nav-links li a { border-left: none; border-bottom: 1px solid var(--grey-dark); padding: 14px 24px; font-size: 13px; }
+  .nav-rebellion-btn { display: none; }
+}
+
+/* ============================================================
+   PAGE SECTIONS
+   ============================================================ */
+.page-section {
+  display: none;
+  min-height: 100vh;
+  padding: 120px 0 60px;
+}
+
+.page-section.active { display: block; }
+
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ============================================================
+   GLITCH EFFECT
+   ============================================================ */
+.glitch {
+  position: relative;
+  display: inline-block;
+}
+
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+.glitch::before {
+  left: 2px;
+  text-shadow: -1px 0 var(--red-bright);
+  animation: glitch-1 3s infinite linear;
+  clip-path: polygon(0 0, 100% 0, 100% 40%, 0 40%);
+}
+
+.glitch::after {
+  left: -2px;
+  text-shadow: 2px 0 var(--amber-bright);
+  animation: glitch-2 3s infinite linear;
+  clip-path: polygon(0 60%, 100% 60%, 100% 100%, 0 100%);
+}
+
+@keyframes glitch-1 {
+  0%,90%,100% { transform: none; opacity: 0; }
+  92% { transform: skewX(-5deg) translateX(4px); opacity: 0.8; }
+  94% { transform: skewX(3deg) translateX(-3px); opacity: 0.6; }
+  96% { transform: skewX(-2deg) translateX(2px); opacity: 0.9; }
+  98% { transform: none; opacity: 0; }
+}
+
+@keyframes glitch-2 {
+  0%,88%,100% { transform: none; opacity: 0; }
+  90% { transform: skewX(4deg) translateX(-4px); opacity: 0.7; }
+  93% { transform: skewX(-3deg) translateX(3px); opacity: 0.5; }
+  97% { transform: none; opacity: 0; }
+}
+
+/* ============================================================
+   HOME SECTION
+   ============================================================ */
+#section-home {
+  background:
+    radial-gradient(ellipse at 20% 50%, rgba(176,16,32,0.07) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 20%, rgba(176,16,32,0.05) 0%, transparent 50%),
+    var(--deep-black);
+  overflow: hidden;
+}
+
+/* Hero */
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 80vh;
+  text-align: center;
+  position: relative;
+  padding: 60px 24px;
+}
+
+.hero-eye-container {
+  margin-bottom: 40px;
+  position: relative;
+}
+
+.hero-eye {
+  width: 140px;
+  height: 90px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+}
+
+.hero-eye-outer {
+  width: 140px;
+  height: 90px;
+  border: 3px solid var(--red);
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  position: absolute;
+  box-shadow: 0 0 20px var(--red-glow), inset 0 0 20px rgba(176,16,32,0.1);
+  animation: eye-blink 5s ease-in-out infinite;
+}
+
+@keyframes eye-blink {
+  0%,94%,100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.05); }
+  98% { transform: scaleY(1); }
+}
+
+.hero-eye-pupil {
+  width: 44px;
+  height: 44px;
+  background: radial-gradient(circle at 35% 35%, #333 10%, #000 60%, var(--red) 100%);
+  border-radius: 50%;
+  position: relative;
+  box-shadow: 0 0 8px var(--red-glow);
+  transition: transform 0.1s linear;
+  z-index: 2;
+}
+
+.hero-eye-pupil::after {
+  content: '';
+  width: 12px; height: 12px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 50%;
+  position: absolute;
+  top: 6px; left: 8px;
+}
+
+.hero-eye-lids {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+}
+
+.hero-eye-lid-top,
+.hero-eye-lid-bot {
+  position: absolute;
+  width: 100%;
+  height: 50%;
+  background: var(--deep-black);
+  transition: transform 0.1s;
+}
+.hero-eye-lid-top { top: 0; transform-origin: top; }
+.hero-eye-lid-bot { bottom: 0; transform-origin: bottom; }
+
+.scan-lines-ring {
+  position: absolute;
+  width: 200px; height: 200px;
+  border-radius: 50%;
+  border: 1px solid rgba(176,16,32,0.2);
+  animation: ring-expand 3s ease-out infinite;
+}
+.scan-lines-ring:nth-child(2) { animation-delay: 1s; }
+.scan-lines-ring:nth-child(3) { animation-delay: 2s; }
+
+@keyframes ring-expand {
+  0% { transform: scale(0.5); opacity: 0.7; }
+  100% { transform: scale(2); opacity: 0; }
+}
+
+.hero-bb {
+  font-family: var(--font-head);
+  font-size: clamp(36px, 7vw, 80px);
+  font-weight: 700;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  color: var(--white-bright);
+  line-height: 1;
+  margin-bottom: 12px;
+  text-shadow: var(--crt-flicker);
+}
+
+.hero-sub {
+  font-family: var(--font-head);
+  font-size: clamp(14px, 2.5vw, 22px);
+  letter-spacing: 8px;
+  color: var(--red-bright);
+  text-transform: uppercase;
+  margin-bottom: 40px;
+  animation: pulse-text 2s ease-in-out infinite;
+}
+
+@keyframes pulse-text {
+  0%,100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.hero-slogans {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 50px;
+}
+
+.slogan-pill {
+  font-family: var(--font-head);
+  font-size: clamp(10px,2vw,14px);
+  font-weight: 600;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--white-bright);
+  border: 1px solid var(--red);
+  padding: 8px 20px;
+  background: rgba(176,16,32,0.1);
+  position: relative;
+  overflow: hidden;
+}
+
+.slogan-pill::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+  animation: shimmer 3s infinite;
+}
+
+@keyframes shimmer {
+  0% { left: -100%; }
+  100% { left: 200%; }
+}
+
+/* Propaganda poster area */
+.propaganda-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-top: 60px;
+}
+
+.prop-card {
+  border: 1px solid var(--grey-mid);
+  background: var(--grey-dark);
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.prop-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 4px; height: 100%;
+  background: var(--red);
+}
+
+.prop-card:hover {
+  border-color: var(--red);
+  box-shadow: 0 0 20px rgba(176,16,32,0.2);
+}
+
+.prop-card h3 {
+  font-family: var(--font-head);
+  font-size: 13px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--red-bright);
+  margin-bottom: 10px;
+  padding-left: 12px;
+}
+
+.prop-card p {
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--grey-text);
+  padding-left: 12px;
+}
+
+.prop-card .prop-num {
+  position: absolute;
+  top: 16px; right: 16px;
+  font-family: var(--font-term);
+  font-size: 32px;
+  color: rgba(176,16,32,0.15);
+  font-weight: 700;
+}
+
+/* Activity log */
+.activity-log {
+  margin-top: 60px;
+  border: 1px solid var(--grey-mid);
+  background: rgba(0,0,0,0.6);
+  padding: 0;
+  overflow: hidden;
+}
+
+.log-header {
+  background: var(--red);
+  padding: 8px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.log-header span {
+  font-family: var(--font-head);
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--white-bright);
+}
+
+.log-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--green-term);
+  animation: blink 0.8s infinite;
+}
+
+.log-body {
+  padding: 12px 16px;
+  max-height: 160px;
+  overflow-y: auto;
+  font-family: var(--font-term);
+  font-size: 16px;
+  color: var(--green-term);
+}
+
+.log-body::-webkit-scrollbar { width: 4px; }
+.log-body::-webkit-scrollbar-thumb { background: var(--green-dim); }
+
+.log-entry {
+  padding: 3px 0;
+  opacity: 0;
+  animation: log-appear 0.3s forwards;
+  border-bottom: 1px solid rgba(0,255,65,0.05);
+}
+
+.log-entry .log-time { color: var(--amber); margin-right: 8px; }
+.log-entry .log-warn { color: var(--red-bright); }
+
+@keyframes log-appear {
+  to { opacity: 1; }
+}
+
+@media (max-width: 768px) {
+  .propaganda-grid { grid-template-columns: 1fr; }
+  .hero-slogans { flex-direction: column; align-items: center; }
+}
+
+/* ============================================================
+   OCEANIA SECTION
+   ============================================================ */
+#section-oceania {
+  background: var(--charcoal);
+}
+
+.section-header {
+  text-align: center;
+  margin-bottom: 60px;
+  position: relative;
+}
+
+.section-header::before {
+  content: '';
+  display: block;
+  width: 60px; height: 3px;
+  background: var(--red);
+  margin: 0 auto 16px;
+}
+
+.section-title {
+  font-family: var(--font-head);
+  font-size: clamp(28px, 5vw, 52px);
+  font-weight: 700;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--white-bright);
+  line-height: 1.1;
+}
+
+.section-sub {
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 3px;
+  color: var(--red-bright);
+  text-transform: uppercase;
+}
+
+/* Map placeholder */
+.oceania-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  margin-bottom: 48px;
+}
+
+.oceania-map {
+  border: 1px solid var(--red);
+  background: var(--black);
+  padding: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 280px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* SVG World map made with CSS */
+.map-svg {
+  width: 100%;
+  max-width: 300px;
+  opacity: 0.6;
+}
+
+.map-dot {
+  position: absolute;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--red-bright);
+  animation: map-ping 2s infinite;
+}
+
+@keyframes map-ping {
+  0%,100% { box-shadow: 0 0 0 0 var(--red-glow); }
+  50% { box-shadow: 0 0 0 12px transparent; }
+}
+
+.oceania-info {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.info-block {
+  border: 1px solid var(--grey-mid);
+  background: rgba(26,26,30,0.5);
+  padding: 20px;
+  border-left: 3px solid var(--red);
+}
+
+.info-block h4 {
+  font-family: var(--font-head);
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--red-bright);
+  margin-bottom: 8px;
+}
+
+.info-block p {
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--grey-text);
+}
+
+.newspeak-dict {
+  border: 1px solid var(--grey-mid);
+  background: rgba(0,0,0,0.5);
+  margin-top: 40px;
+}
+
+.dict-header {
+  background: var(--grey-dark);
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--grey-mid);
+}
+
+.dict-header h3 {
+  font-family: var(--font-head);
+  font-size: 12px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--white-bright);
+}
+
+.dict-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0;
+}
+
+.dict-entry {
+  padding: 14px 20px;
+  border-right: 1px solid var(--grey-mid);
+  border-bottom: 1px solid var(--grey-mid);
+}
+
+.dict-word {
+  font-family: var(--font-type);
+  font-size: 16px;
+  color: var(--amber-bright);
+  margin-bottom: 4px;
+}
+
+.dict-def {
+  font-size: 11px;
+  color: var(--grey-text);
+  line-height: 1.6;
+}
+
+@media (max-width: 768px) {
+  .oceania-layout { grid-template-columns: 1fr; }
+}
+
+/* ============================================================
+   MINISTRIES SECTION
+   ============================================================ */
+#section-ministries {
+  background: var(--deep-black);
+}
+
+.ministries-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2px;
+  margin-top: 0;
+}
+
+.ministry-card {
+  background: var(--grey-dark);
+  padding: 40px 36px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--grey-mid);
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.ministry-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--red-faint);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.ministry-card:hover::before { opacity: 1; }
+.ministry-card:hover { border-color: var(--red); }
+
+.ministry-icon {
+  font-size: 40px;
+  margin-bottom: 20px;
+  display: block;
+  filter: grayscale(1) brightness(0.6);
+  transition: filter 0.3s;
+}
+
+.ministry-card:hover .ministry-icon {
+  filter: grayscale(0) brightness(1);
+}
+
+.ministry-name {
+  font-family: var(--font-head);
+  font-size: clamp(18px, 3vw, 28px);
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--white-bright);
+  margin-bottom: 6px;
+}
+
+.ministry-newspeak {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: var(--red-bright);
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  display: block;
+}
+
+.ministry-desc {
+  font-size: 13px;
+  line-height: 1.9;
+  color: var(--grey-text);
+}
+
+.ministry-function {
+  margin-top: 20px;
+  font-family: var(--font-term);
+  font-size: 15px;
+  color: var(--green-term);
+  line-height: 1.6;
+}
+
+.ministry-function::before {
+  content: '> ';
+  color: var(--grey-light);
+}
+
+.ministry-corner {
+  position: absolute;
+  bottom: 20px; right: 20px;
+  font-family: var(--font-head);
+  font-size: 60px;
+  font-weight: 700;
+  color: rgba(255,255,255,0.04);
+  line-height: 1;
+}
+
+@media (max-width: 768px) {
+  .ministries-grid { grid-template-columns: 1fr; }
+}
+
+/* ============================================================
+   CHARACTERS SECTION
+   ============================================================ */
+#section-characters {
+  background:
+    linear-gradient(180deg, var(--charcoal) 0%, var(--deep-black) 100%);
+}
+
+.characters-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.char-card {
+  border: 1px solid var(--grey-mid);
+  background: var(--grey-dark);
+  overflow: hidden;
+  position: relative;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.char-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+}
+
+.char-portrait {
+  height: 180px;
+  background: var(--black);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--grey-mid);
+}
+
+.char-portrait-art {
+  font-size: 80px;
+  opacity: 0.3;
+  filter: grayscale(1);
+  position: absolute;
+}
+
+.char-portrait-label {
+  position: absolute;
+  top: 10px; left: 10px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--red-bright);
+  text-transform: uppercase;
+}
+
+.char-portrait-id {
+  position: absolute;
+  bottom: 10px; right: 10px;
+  font-family: var(--font-term);
+  font-size: 14px;
+  color: var(--grey-light);
+}
+
+.char-scanline-overlay {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 3px,
+    rgba(0,0,0,0.2) 3px,
+    rgba(0,0,0,0.2) 4px
+  );
+}
+
+.char-info {
+  padding: 24px;
+}
+
+.char-name {
+  font-family: var(--font-head);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--white-bright);
+  margin-bottom: 4px;
+  text-transform: uppercase;
+}
+
+.char-role {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--red-bright);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.char-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.char-stat {
+  background: var(--black);
+  padding: 8px 10px;
+}
+
+.char-stat-label {
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--grey-text);
+  margin-bottom: 4px;
+}
+
+.char-stat-val {
+  font-family: var(--font-term);
+  font-size: 16px;
+  color: var(--amber-bright);
+}
+
+.char-desc {
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--grey-text);
+  border-top: 1px solid var(--grey-mid);
+  padding-top: 14px;
+}
+
+.char-threat {
+  position: absolute;
+  top: 10px; right: 10px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 1px;
+  padding: 3px 8px;
+  text-transform: uppercase;
+}
+
+.threat-low { background: rgba(0,160,40,0.2); color: var(--green-term); border: 1px solid var(--green-dim); }
+.threat-high { background: rgba(176,16,32,0.2); color: var(--red-bright); border: 1px solid var(--red); }
+.threat-critical { background: rgba(200,116,0,0.2); color: var(--amber-bright); border: 1px solid var(--amber); animation: blink 1s step-end infinite; }
+
+@media (max-width: 768px) {
+  .characters-grid { grid-template-columns: 1fr; }
+}
+
+/* ============================================================
+   THOUGHTCRIME SIMULATOR
+   ============================================================ */
+#section-thoughtcrime {
+  background: var(--black);
+}
+
+.tc-container {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.tc-terminal {
+  border: 1px solid var(--red);
+  background: rgba(0,0,0,0.9);
+  overflow: hidden;
+  box-shadow: 0 0 40px rgba(176,16,32,0.2), inset 0 0 40px rgba(0,0,0,0.8);
+}
+
+.tc-terminal-header {
+  background: var(--red);
+  padding: 10px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.tc-terminal-header span {
+  font-family: var(--font-head);
+  font-size: 11px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--white-bright);
+}
+
+.tc-terminal-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.tc-terminal-dots span {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  display: block;
+  font-size: 0;
+}
+
+.tc-terminal-dots span:nth-child(1) { background: #ff5f56; }
+.tc-terminal-dots span:nth-child(2) { background: #ffbd2e; }
+.tc-terminal-dots span:nth-child(3) { background: #27c93f; }
+
+.tc-intro {
+  padding: 20px 24px;
+  font-family: var(--font-term);
+  font-size: 16px;
+  color: var(--green-term);
+  border-bottom: 1px solid rgba(176,16,32,0.3);
+  line-height: 1.8;
+}
+
+.tc-intro .tc-prompt { color: var(--amber); }
+
+.tc-input-area {
+  padding: 20px 24px;
+}
+
+.tc-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--grey-text);
+  margin-bottom: 10px;
+  display: block;
+}
+
+.tc-textarea {
+  width: 100%;
+  background: rgba(0,0,0,0.6);
+  border: 1px solid var(--grey-mid);
+  color: var(--green-term);
+  font-family: var(--font-term);
+  font-size: 18px;
+  padding: 16px;
+  resize: none;
+  height: 120px;
+  outline: none;
+  line-height: 1.6;
+  transition: border-color 0.3s;
+  caret-color: var(--red-bright);
+}
+
+.tc-textarea:focus {
+  border-color: var(--red);
+  box-shadow: 0 0 10px rgba(176,16,32,0.2);
+}
+
+.tc-textarea::placeholder {
+  color: rgba(0,255,65,0.2);
+  font-style: italic;
+}
+
+.tc-analyze-btn {
+  margin-top: 12px;
+  background: var(--red);
+  color: var(--white-bright);
+  border: none;
+  font-family: var(--font-head);
+  font-size: 13px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  padding: 14px 32px;
+  cursor: pointer;
+  width: 100%;
+  transition: background 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.tc-analyze-btn:hover { background: var(--red-bright); }
+
+.tc-analyze-btn::after {
+  content: '';
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 0; height: 0;
+  background: rgba(255,255,255,0.2);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: width 0.4s, height 0.4s;
+}
+
+.tc-analyze-btn:active::after {
+  width: 300px; height: 300px;
+  opacity: 0;
+}
+
+.tc-result {
+  padding: 20px 24px;
+  border-top: 1px solid rgba(176,16,32,0.3);
+  display: none;
+  font-family: var(--font-term);
+  font-size: 16px;
+}
+
+.tc-result.show { display: block; animation: fade-in 0.4s; }
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.tc-meter {
+  margin-bottom: 16px;
+}
+
+.tc-meter-label {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+
+.tc-meter-bar {
+  height: 8px;
+  background: var(--grey-dark);
+  border: 1px solid var(--grey-mid);
+  overflow: hidden;
+}
+
+.tc-meter-fill {
+  height: 100%;
+  transition: width 1s cubic-bezier(0.17, 0.67, 0.83, 0.67);
+  width: 0;
+}
+
+.fill-low    { background: var(--green-term); }
+.fill-medium { background: var(--amber-bright); }
+.fill-high   { background: var(--red-bright); }
+.fill-critical { background: var(--red-bright); animation: fill-flash 0.5s infinite; }
+
+@keyframes fill-flash {
+  50% { opacity: 0.4; }
+}
+
+.tc-verdict {
+  border: 1px solid var(--red);
+  background: rgba(176,16,32,0.08);
+  padding: 16px;
+  margin-top: 16px;
+}
+
+.tc-verdict-title {
+  color: var(--red-bright);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.tc-verdict-text {
+  color: var(--white);
+  line-height: 1.7;
+}
+
+.tc-flagged-words {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.flagged-word {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  padding: 3px 8px;
+  background: rgba(176,16,32,0.2);
+  border: 1px solid var(--red);
+  color: var(--red-bright);
+  text-transform: lowercase;
+}
+
+/* Sample prompts */
+.tc-samples {
+  margin-top: 32px;
+  border: 1px solid var(--grey-mid);
+  background: rgba(26,26,30,0.5);
+}
+
+.tc-samples-hdr {
+  padding: 10px 16px;
+  background: var(--grey-dark);
+  font-family: var(--font-head);
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--grey-text);
+  border-bottom: 1px solid var(--grey-mid);
+}
+
+.tc-sample-list {
+  list-style: none;
+  padding: 8px;
+}
+
+.tc-sample-list li {
+  padding: 8px 12px;
+  font-family: var(--font-type);
+  font-size: 13px;
+  color: var(--grey-text);
+  cursor: pointer;
+  border-left: 2px solid transparent;
+  transition: all 0.2s;
+}
+
+.tc-sample-list li:hover {
+  color: var(--white);
+  border-left-color: var(--red);
+  background: rgba(176,16,32,0.05);
+}
+
+/* ============================================================
+   TIMELINE SECTION
+   ============================================================ */
+#section-timeline {
+  background:
+    linear-gradient(0deg, var(--charcoal) 0%, var(--deep-black) 100%);
+}
+
+.timeline {
+  position: relative;
+  padding-left: 40px;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, var(--red) 0%, rgba(176,16,32,0.1) 100%);
+}
+
+.tl-item {
+  position: relative;
+  margin-bottom: 40px;
+  opacity: 0;
+  transform: translateX(-20px);
+  transition: opacity 0.6s, transform 0.6s;
+}
+
+.tl-item.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.tl-dot {
+  position: absolute;
+  left: -46px; top: 4px;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--red);
+  border: 2px solid var(--deep-black);
+  box-shadow: 0 0 10px var(--red-glow);
+}
+
+.tl-year {
+  font-family: var(--font-term);
+  font-size: 22px;
+  color: var(--red-bright);
+  margin-bottom: 4px;
+}
+
+.tl-title {
+  font-family: var(--font-head);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--white-bright);
+  margin-bottom: 8px;
+}
+
+.tl-desc {
+  font-size: 13px;
+  line-height: 1.9;
+  color: var(--grey-text);
+  max-width: 600px;
+}
+
+.tl-tag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  margin-right: 6px;
+  margin-bottom: 8px;
+}
+
+.tl-tag.party { background: rgba(176,16,32,0.2); color: var(--red-bright); border: 1px solid var(--red); }
+.tl-tag.war { background: rgba(200,116,0,0.15); color: var(--amber-bright); border: 1px solid var(--amber); }
+.tl-tag.prole { background: rgba(0,160,40,0.1); color: var(--green-dim); border: 1px solid var(--green-dim); }
+
+/* ============================================================
+   OVERLAY ALERTS
+   ============================================================ */
+#alert-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 8000;
+}
+
+.alert-popup {
+  position: absolute;
+  background: rgba(10,0,0,0.97);
+  border: 1px solid var(--red);
+  border-left: 4px solid var(--red-bright);
+  padding: 16px 20px;
+  max-width: 280px;
+  box-shadow: 0 0 30px rgba(176,16,32,0.4);
+  animation: popup-enter 0.3s ease, popup-exit 0.3s ease 3.7s forwards;
+  pointer-events: none;
+}
+
+@keyframes popup-enter {
+  from { opacity: 0; transform: translateY(-10px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes popup-exit {
+  to { opacity: 0; transform: translateY(-6px); }
+}
+
+.alert-popup-title {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--red-bright);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.alert-popup-title::before {
+  content: '⚠';
+  font-size: 12px;
+}
+
+.alert-popup-msg {
+  font-family: var(--font-term);
+  font-size: 15px;
+  color: var(--white);
+  line-height: 1.5;
+}
+
+.alert-popup-code {
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--grey-text);
+  letter-spacing: 1px;
+}
+
+/* Corner alerts (non-intrusive) */
+.corner-alert {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 7000;
+  background: rgba(5,0,0,0.95);
+  border: 1px solid var(--red);
+  padding: 12px 16px;
+  max-width: 260px;
+  animation: slide-in-right 0.3s ease, slide-out-right 0.3s ease 4.7s forwards;
+  pointer-events: none;
+}
+
+@keyframes slide-in-right {
+  from { transform: translateX(110%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes slide-out-right {
+  to { transform: translateX(110%); opacity: 0; }
+}
+
+.corner-alert-hdr {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--green-term);
+  margin-bottom: 4px;
+}
+
+.corner-alert-body {
+  font-family: var(--font-term);
+  font-size: 15px;
+  color: var(--grey-text);
+}
+
+/* ============================================================
+   TELESCREEN WIDGET
+   ============================================================ */
+#telescreen-widget {
+  position: fixed;
+  bottom: 20px; left: 20px;
+  width: 200px;
+  background: rgba(0,0,0,0.9);
+  border: 1px solid var(--grey-mid);
+  z-index: 6000;
+  overflow: hidden;
+  transition: all 0.3s;
+  cursor: pointer;
+}
+
+#telescreen-widget:hover { border-color: var(--red); }
+
+.ts-widget-header {
+  background: var(--grey-dark);
+  padding: 6px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--red);
+}
+
+.ts-widget-title {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--grey-text);
+}
+
+.ts-widget-live {
+  display: flex; align-items: center; gap: 4px;
+  font-family: var(--font-mono); font-size: 8px;
+  color: var(--red-bright);
+}
+
+.ts-widget-live::before {
+  content: '';
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--red-bright);
+  animation: blink 0.8s infinite;
+  display: block;
+}
+
+.ts-widget-screen {
+  height: 140px;
+  background: #060606;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.ts-noise {
+  position: absolute;
+  inset: 0;
+  opacity: 0.05;
+  animation: noise 0.1s steps(1) infinite;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+  background-size: 100px 100px;
+}
+
+@keyframes noise {
+  0% { background-position: 0 0; }
+  10% { background-position: -5% -10%; }
+  20% { background-position: -15% 5%; }
+  30% { background-position: 7% -25%; }
+  40% { background-position: 20% 25%; }
+  50% { background-position: -25% 10%; }
+  60% { background-position: 15% 5%; }
+  70% { background-position: 0 15%; }
+  80% { background-position: 25% 35%; }
+  90% { background-position: -10% 10%; }
+  100% { background-position: 0 0; }
+}
+
+.ts-widget-eye {
+  font-size: 36px;
+  opacity: 0.5;
+  animation: ts-eye-watch 4s ease-in-out infinite;
+}
+
+@keyframes ts-eye-watch {
+  0%,100% { transform: translateX(0); }
+  25% { transform: translateX(8px); }
+  75% { transform: translateX(-8px); }
+}
+
+.ts-widget-stats {
+  padding: 8px 10px;
+  font-family: var(--font-term);
+  font-size: 13px;
+  color: var(--green-term);
+  line-height: 1.6;
+  border-top: 1px solid rgba(176,16,32,0.2);
+}
+
+/* ============================================================
+   REBELLION MODE
+   ============================================================ */
+[data-rebellion="true"] {
+  --red: #00a028;
+  --red-bright: #00ff41;
+  --red-glow: rgba(0,255,65,0.3);
+  --red-faint: rgba(0,255,65,0.06);
+  --amber: #0080c8;
+  --amber-bright: #00a8ff;
+  --white-bright: #e0ffe0;
+}
+
+[data-rebellion="true"] .hero-bb { color: #00ff41; text-shadow: 0 0 20px rgba(0,255,65,0.5); }
+[data-rebellion="true"] .hero-sub { color: #00ff41; }
+
+#rebellion-banner {
+  display: none;
+  position: fixed;
+  top: 80px; left: 50%; transform: translateX(-50%);
+  background: rgba(0,10,0,0.98);
+  border: 2px solid var(--green-term);
+  padding: 16px 32px;
+  z-index: 7500;
+  font-family: var(--font-type);
+  font-size: 16px;
+  color: var(--green-term);
+  text-align: center;
+  box-shadow: 0 0 40px rgba(0,255,65,0.3);
+  animation: blink 0.05s 10;
+  max-width: 90vw;
+}
+
+[data-rebellion="true"] #rebellion-banner { display: block; }
+
+/* ============================================================
+   EASTER EGG ROOM 101
+   ============================================================ */
+#room101-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.97);
+  z-index: 9500;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  padding: 40px;
+}
+
+#room101-modal.open { display: flex; }
+
+.room101-title {
+  font-family: var(--font-head);
+  font-size: clamp(40px, 8vw, 80px);
+  font-weight: 700;
+  color: var(--red-bright);
+  letter-spacing: 8px;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  animation: glitch-1 2s infinite;
+}
+
+.room101-text {
+  font-family: var(--font-type);
+  font-size: 18px;
+  color: var(--white);
+  max-width: 500px;
+  line-height: 2;
+  margin-bottom: 40px;
+}
+
+.room101-close {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--grey-text);
+  background: none;
+  border: 1px solid var(--grey-mid);
+  padding: 10px 24px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.room101-close:hover { color: var(--white-bright); border-color: var(--red); }
+
+/* ============================================================
+   GENERAL UTILITY
+   ============================================================ */
+.mt-8  { margin-top: 8px; }
+.mt-16 { margin-top: 16px; }
+.mt-32 { margin-top: 32px; }
+.mt-48 { margin-top: 48px; }
+
+.text-red { color: var(--red-bright); }
+.text-green { color: var(--green-term); }
+.text-amber { color: var(--amber-bright); }
+.text-mono { font-family: var(--font-mono); }
+
+.divider {
+  border: none;
+  border-top: 1px solid var(--grey-mid);
+  margin: 40px 0;
+}
+
+.redacted {
+  background: var(--white);
+  color: var(--white);
+  cursor: not-allowed;
+  user-select: none;
+  transition: all 0.3s;
+}
+.redacted:hover { background: var(--grey-dark); color: var(--red-bright); }
+
+/* Flicker animation for dramatic elements */
+@keyframes crt-flicker {
+  0%,19%,21%,23%,25%,54%,56%,100% { opacity: 1; }
+  20%,24%,55% { opacity: 0.4; }
+}
+
+.crt-text { animation: crt-flicker 8s infinite; }
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+footer {
+  background: var(--black);
+  border-top: 1px solid var(--grey-mid);
+  padding: 30px 24px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--grey-text);
+  letter-spacing: 2px;
+}
+
+footer .footer-slogan {
+  font-family: var(--font-head);
+  font-size: 13px;
+  color: var(--red);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+footer .footer-ref {
+  color: rgba(138,138,150,0.3);
+  font-size: 9px;
+  margin-top: 8px;
+}
+
+/* Glitch flicker on load */
+@keyframes screen-boot {
+  0% { opacity: 0; transform: scaleY(0.01); filter: brightness(20); }
+  5% { opacity: 1; transform: scaleY(1); filter: brightness(1.5); }
+  6% { opacity: 0.7; }
+  7% { opacity: 1; }
+  100% { opacity: 1; filter: brightness(1); }
+}
+
+#app-root { animation: screen-boot 0.8s ease-out forwards; }
+</style>
+</head>
+
+<body>
+
+<!-- ============================================================
+     TELESCREEN STATUS BAR
+     ============================================================ -->
+<div id="telescreen-bar">
+  <span class="ts-left" id="ts-coords">CITIZEN LOCATION: LOADING...</span>
+  <span class="ts-center">◉ TELESCREEN ACTIVE — YOU ARE BEING MONITORED ◉</span>
+  <span class="ts-right" id="ts-clock">--:--:--</span>
+</div>
+
+<!-- ============================================================
+     NAVIGATION
+     ============================================================ -->
+<nav id="main-nav">
+  <div class="nav-logo" onclick="navigate('home')">
+    <span class="logo-eye"></span>
+    INGSOC
+  </div>
+
+  <ul class="nav-links" id="nav-links">
+    <li><a href="#" onclick="navigate('home')"        class="active" data-section="home">Home</a></li>
+    <li><a href="#" onclick="navigate('oceania')"     data-section="oceania">About Oceania</a></li>
+    <li><a href="#" onclick="navigate('ministries')"  data-section="ministries">Ministries</a></li>
+    <li><a href="#" onclick="navigate('characters')"  data-section="characters">Persons of Note</a></li>
+    <li><a href="#" onclick="navigate('thoughtcrime')"data-section="thoughtcrime">Thoughtcrime Detector</a></li>
+    <li><a href="#" onclick="navigate('timeline')"    data-section="timeline">Historical Record</a></li>
+  </ul>
+
+  <button class="nav-rebellion-btn" id="rebellion-btn" title="doubleplusgood bellyfeel">INGSOC</button>
+  <div id="hamburger" onclick="toggleNav()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ============================================================
+     REBELLION BANNER (hidden until rebellion mode)
+     ============================================================ -->
+<div id="rebellion-banner">
+  ★ RESISTANCE IS NOT FUTILE — THE BROTHERHOOD IS REAL — 2 + 2 = 4 ★
+</div>
+
+<!-- ============================================================
+     APP ROOT
+     ============================================================ -->
+<div id="app-root">
+
+  <!-- ══════════════════════════════════════════════════════════
+       SECTION: HOME
+       ══════════════════════════════════════════════════════════ -->
+  <section id="section-home" class="page-section active">
+
+    <div class="hero">
+      <!-- Scanning rings -->
+      <div class="hero-eye-container">
+        <div class="scan-lines-ring"></div>
+        <div class="scan-lines-ring"></div>
+        <div class="scan-lines-ring"></div>
+        <div class="hero-eye" id="hero-eye">
+          <div class="hero-eye-outer"></div>
+          <div class="hero-eye-lids">
+            <div class="hero-eye-lid-top" id="eye-lid-top"></div>
+            <div class="hero-eye-lid-bot" id="eye-lid-bot"></div>
+          </div>
+          <div class="hero-eye-pupil" id="eye-pupil"></div>
+        </div>
+      </div>
+
+      <div class="hero-bb glitch crt-text" data-text="BIG BROTHER IS WATCHING YOU">
+        BIG BROTHER IS WATCHING YOU
+      </div>
+      <div class="hero-sub" id="dynamic-sub">CITIZEN MONITORING SYSTEM v7.4.1</div>
+
+      <div class="hero-slogans">
+        <div class="slogan-pill">WAR IS PEACE</div>
+        <div class="slogan-pill">FREEDOM IS SLAVERY</div>
+        <div class="slogan-pill">IGNORANCE IS STRENGTH</div>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="propaganda-grid">
+        <div class="prop-card">
+          <span class="prop-num">01</span>
+          <h3>Ministry of Truth</h3>
+          <p>All citizens are reminded that historical records are continuously revised for accuracy. The past is whatever the Party determines it to be. Unpersons have never existed.</p>
+        </div>
+        <div class="prop-card">
+          <span class="prop-num">02</span>
+          <h3>Hate Week Mandate</h3>
+          <p>All Inner and Outer Party members are required to attend Hate Week proceedings. Proles must demonstrate adequate enthusiasm. Absenteeism is recorded by telescreens.</p>
+        </div>
+        <div class="prop-card">
+          <span class="prop-num">03</span>
+          <h3>Ration Announcement</h3>
+          <p>The Ministry of Plenty announces an increase in the chocolate ration from 20 grams to 18 grams per week. Citizens are encouraged to celebrate this victory.</p>
+        </div>
+        <div class="prop-card">
+          <span class="prop-num">04</span>
+          <h3>Thoughtcrime Warning</h3>
+          <p>The Thought Police report an increase in suspicious neural activity. Citizens displaying facecrime will be monitored. Doubleplusgood loyalty is expected at all times.</p>
+        </div>
+        <div class="prop-card">
+          <span class="prop-num">05</span>
+          <h3>Oceania At War</h3>
+          <p>Oceania has always been at war with <span class="redacted">Eastasia / Eurasia</span>. Citizens who recall differently are advised to consult the Ministry of Truth for correction.</p>
+        </div>
+        <div class="prop-card">
+          <span class="prop-num">06</span>
+          <h3>Telescreen Calibration</h3>
+          <p>All telescreen units have been upgraded. The Ministry of Love assures citizens that monitoring is for their protection. Citizens may not obscure or disable telescreens.</p>
+        </div>
+      </div>
+
+      <!-- Live Activity Log -->
+      <div class="activity-log mt-48">
+        <div class="log-header">
+          <span>◉ LIVE CITIZEN ACTIVITY LOG — AIRSTRIP ONE</span>
+          <div class="log-dot"></div>
+        </div>
+        <div class="log-body" id="log-body">
+          <!-- Entries injected by JS -->
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       SECTION: ABOUT OCEANIA
+       ══════════════════════════════════════════════════════════ -->
+  <section id="section-oceania" class="page-section">
+    <div class="container">
+
+      <div class="section-header">
+        <div class="section-title glitch" data-text="ABOUT OCEANIA">ABOUT OCEANIA</div>
+        <div class="section-sub">OFFICIAL STATE INFORMATION — APPROVED BY MINITRUE</div>
+      </div>
+
+      <div class="oceania-layout">
+        <!-- Map -->
+        <div class="oceania-map">
+          <svg class="map-svg" viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <filter id="glow">
+                <feGaussianBlur stdDeviation="3" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+            <!-- Oceania territory (approximate) -->
+            <path d="M 20 80 Q 40 60 80 70 L 140 50 Q 180 40 200 60 L 220 80 L 240 70 L 260 90 L 280 80 L 300 100 L 320 90 L 340 110 L 360 100 L 380 120 L 380 200 L 360 210 L 340 200 L 320 220 L 300 210 L 280 230 L 260 220 L 240 240 L 220 230 L 200 250 L 180 240 L 160 260 L 140 250 L 120 270 L 100 260 L 80 280 L 60 270 L 40 260 L 20 240 Z"
+              fill="rgba(176,16,32,0.15)" stroke="rgba(176,16,32,0.6)" stroke-width="1.5" filter="url(#glow)"/>
+            <!-- Grid lines -->
+            <line x1="0" y1="150" x2="400" y2="150" stroke="rgba(138,138,150,0.1)" stroke-width="0.5"/>
+            <line x1="200" y1="0" x2="200" y2="300" stroke="rgba(138,138,150,0.1)" stroke-width="0.5"/>
+            <!-- Dots: London (Airstrip One) -->
+            <circle cx="200" cy="120" r="5" fill="#e01530" filter="url(#glow)"/>
+            <text x="210" y="125" fill="#e01530" font-size="11" font-family="monospace">AIRSTRIP ONE</text>
+            <!-- Capital indicator -->
+            <circle cx="200" cy="120" r="12" fill="none" stroke="rgba(224,21,48,0.4)" stroke-width="1">
+              <animate attributeName="r" from="8" to="20" dur="2s" repeatCount="indefinite"/>
+              <animate attributeName="opacity" from="0.8" to="0" dur="2s" repeatCount="indefinite"/>
+            </circle>
+            <!-- Label areas -->
+            <text x="40" y="180" fill="rgba(138,138,150,0.4)" font-size="9" font-family="monospace">OCEANIA</text>
+            <text x="40" y="195" fill="rgba(138,138,150,0.2)" font-size="8" font-family="monospace">CONTROLLED TERRITORY</text>
+          </svg>
+        </div>
+
+        <!-- Info blocks -->
+        <div class="oceania-info">
+          <div class="info-block">
+            <h4>Geopolitical Structure</h4>
+            <p>Oceania is one of three superstates dividing the world, alongside Eurasia and Eastasia. Oceania encompasses the Americas, the British Isles (Airstrip One), Australasia, and the southern portion of Africa.</p>
+          </div>
+          <div class="info-block">
+            <h4>Ideology: INGSOC</h4>
+            <p>English Socialism — the dominant ideology. The Party exists in three tiers: the Inner Party (2%), the Outer Party (13%), and the Proles (85%). The goal of the Party is power for its own sake — eternal, totalizing, absolute.</p>
+          </div>
+          <div class="info-block">
+            <h4>The Telescreen</h4>
+            <p>Every Party member's home contains a telescreen — a two-way television that cannot be fully switched off. The Thought Police monitor at random. Facial expressions, breathing, and voice can betray thoughtcrime.</p>
+          </div>
+          <div class="info-block">
+            <h4>The Memory Hole</h4>
+            <p>Every workplace contains disposal chutes leading to furnaces. Documents, photographs, and records that contradict current Party positions are immediately incinerated. The past is continuously revised.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Newspeak Dictionary -->
+      <div class="newspeak-dict">
+        <div class="dict-header">
+          <h3>◉ NEWSPEAK — ELEVENTH EDITION DICTIONARY (APPROVED VOCABULARY)</h3>
+        </div>
+        <div class="dict-grid">
+          <div class="dict-entry">
+            <div class="dict-word">doubleplusgood</div>
+            <div class="dict-def">The highest possible expression of approval. Replaces: excellent, magnificent, superb.</div>
+          </div>
+          <div class="dict-entry">
+            <div class="dict-word">crimethink</div>
+            <div class="dict-def">Any thought that opposes the Party. Formerly: heresy, dissent, free thought.</div>
+          </div>
+          <div class="dict-entry">
+            <div class="dict-word">blackwhite</div>
+            <div class="dict-def">The ability to believe contradictory facts simultaneously when the Party requires it.</div>
+          </div>
+          <div class="dict-entry">
+            <div class="dict-word">doublethink</div>
+            <div class="dict-def">To hold two contradictory beliefs simultaneously, both accepted as true by the mind.</div>
+          </div>
+          <div class="dict-entry">
+            <div class="dict-word">unperson</div>
+            <div class="dict-def">A person erased from all records. To mention them is itself thoughtcrime.</div>
+          </div>
+          <div class="dict-entry">
+            <div class="dict-word">ownlife</div>
+            <div class="dict-def">Dangerous tendency toward individualism. Spending time alone. A crimethink indicator.</div>
+          </div>
+          <div class="dict-entry">
+            <div class="dict-word">bellyfeel</div>
+            <div class="dict-def">Blind, enthusiastic acceptance of an idea without rational understanding.</div>
+          </div>
+          <div class="dict-entry">
+            <div class="dict-word">duckspeak</div>
+            <div class="dict-def">Producing orthodoxies without thinking, like a duck quacking. Considered a compliment.</div>
+          </div>
+          <div class="dict-entry">
+            <div class="dict-word">goodthink</div>
+            <div class="dict-def">Naturally orthodox thought, requiring no conscious effort or analysis.</div>
+          </div>
+          <div class="dict-entry">
+            <div class="dict-word">facecrime</div>
+            <div class="dict-def">Wearing an expression unsuitable to the occasion. Smiling when one should not.</div>
+          </div>
+          <div class="dict-entry">
+            <div class="dict-word">oldthink</div>
+            <div class="dict-def">Ideas from before the Revolution. Dangerous nostalgia. A symptom of wrongthink.</div>
+          </div>
+          <div class="dict-entry">
+            <div class="dict-word">minipax</div>
+            <div class="dict-def">Ministry of Peace — responsible for waging continuous war.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       SECTION: MINISTRIES
+       ══════════════════════════════════════════════════════════ -->
+  <section id="section-ministries" class="page-section">
+    <div class="container">
+
+      <div class="section-header">
+        <div class="section-title">THE FOUR MINISTRIES</div>
+        <div class="section-sub">THE PILLARS OF PARTY GOVERNANCE — OPERATIONAL OVERVIEW</div>
+      </div>
+
+      <div class="ministries-grid">
+
+        <div class="ministry-card">
+          <span class="ministry-icon">📰</span>
+          <div class="ministry-name">Ministry of Truth</div>
+          <span class="ministry-newspeak">MINITRUE</span>
+          <p class="ministry-desc">
+            The Ministry of Truth is responsible for news, entertainment, education, and the fine arts.
+            Its primary function is the continuous falsification of historical records to align with current Party positions.
+            All printed material, films, photographs, and documents are revised, rewritten, or destroyed as needed.
+            Winston Smith is an employee of the Records Department.
+          </p>
+          <p class="ministry-function">Rewrites history. Controls information. Manufactures consent.</p>
+          <div class="ministry-corner">I</div>
+        </div>
+
+        <div class="ministry-card">
+          <span class="ministry-icon">⚔️</span>
+          <div class="ministry-name">Ministry of Peace</div>
+          <span class="ministry-newspeak">MINIPAX</span>
+          <p class="ministry-desc">
+            The Ministry of Peace concerns itself with war. Oceania exists in a state of perpetual conflict with either Eurasia or Eastasia — the alliance changes, but the war never ends.
+            Continuous warfare serves to consume surplus production, keep populations under control through fear, and justify scarcity rationing. War is, quite literally, peace.
+          </p>
+          <p class="ministry-function">Perpetuates war. Manufactures enemies. Justifies deprivation.</p>
+          <div class="ministry-corner">II</div>
+        </div>
+
+        <div class="ministry-card">
+          <span class="ministry-icon">🔒</span>
+          <div class="ministry-name">Ministry of Love</div>
+          <span class="ministry-newspeak">MINILUV</span>
+          <p class="ministry-desc">
+            The Ministry of Love has no windows. Citizens are never knowingly in its presence — it is the most feared institution in Oceania.
+            It is responsible for law, order, and torture. The Thought Police, the secret prisons, the re-education of political prisoners — all operate from here. O'Brien works within its deeper structures.
+            Room 101 is located in this building.
+          </p>
+          <p class="ministry-function">Inflicts suffering. Re-educates dissenters. Enforces love of Big Brother.</p>
+          <div class="ministry-corner">III</div>
+        </div>
+
+        <div class="ministry-card">
+          <span class="ministry-icon">📊</span>
+          <div class="ministry-name">Ministry of Plenty</div>
+          <span class="ministry-newspeak">MINIPLENTY</span>
+          <p class="ministry-desc">
+            The Ministry of Plenty is responsible for economic affairs — managing production, rationing, and supply. Its statistics are entirely fabricated.
+            When it announces that the chocolate ration has been increased from 20g to 18g per week, citizens celebrate. When production targets are exceeded, no one questions how. Scarcity is manufactured. Poverty is administered.
+          </p>
+          <p class="ministry-function">Manages scarcity. Falsifies economic data. Controls resource allocation.</p>
+          <div class="ministry-corner">IV</div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       SECTION: CHARACTERS
+       ══════════════════════════════════════════════════════════ -->
+  <section id="section-characters" class="page-section">
+    <div class="container">
+
+      <div class="section-header">
+        <div class="section-title">PERSONS OF NOTE</div>
+        <div class="section-sub">CLASSIFIED DOSSIERS — THOUGHT POLICE DIVISION — LEVEL 5 CLEARANCE REQUIRED</div>
+      </div>
+
+      <div class="characters-grid">
+
+        <!-- Winston -->
+        <div class="char-card">
+          <div class="char-threat threat-high">HIGH RISK</div>
+          <div class="char-portrait">
+            <div class="char-portrait-art">👤</div>
+            <div class="char-portrait-label">SUBJECT 6079</div>
+            <div class="char-portrait-id">CASE #: WS-6079-BB</div>
+            <div class="char-scanline-overlay"></div>
+          </div>
+          <div class="char-info">
+            <div class="char-name">Winston Smith</div>
+            <div class="char-role">Records Dept. — Minitrue — Outer Party</div>
+            <div class="char-stats">
+              <div class="char-stat">
+                <div class="char-stat-label">Loyalty Rating</div>
+                <div class="char-stat-val text-red">12%</div>
+              </div>
+              <div class="char-stat">
+                <div class="char-stat-label">Threat Level</div>
+                <div class="char-stat-val text-red">CRIMETHINK</div>
+              </div>
+              <div class="char-stat">
+                <div class="char-stat-label">Age</div>
+                <div class="char-stat-val">39</div>
+              </div>
+              <div class="char-stat">
+                <div class="char-stat-label">Surveillance</div>
+                <div class="char-stat-val text-amber">ACTIVE</div>
+              </div>
+            </div>
+            <div class="char-desc">
+              An Outer Party member employed in the Records Department of the Ministry of Truth, where he falsifies historical documents. He secretly harbours rebellious thoughts against the Party. He has begun keeping a diary — an act of thoughtcrime punishable by death. He believes the past is being systematically erased. He is correct. His varicose ulcer above the ankle is noted.
+            </div>
+          </div>
+        </div>
+
+        <!-- Julia -->
+        <div class="char-card">
+          <div class="char-threat threat-high">MONITOR</div>
+          <div class="char-portrait">
+            <div class="char-portrait-art">👤</div>
+            <div class="char-portrait-label">SUBJECT 7114</div>
+            <div class="char-portrait-id">CASE #: JU-7114-BB</div>
+            <div class="char-scanline-overlay"></div>
+          </div>
+          <div class="char-info">
+            <div class="char-name">Julia</div>
+            <div class="char-role">Fiction Dept. — Minitrue — Outer Party</div>
+            <div class="char-stats">
+              <div class="char-stat">
+                <div class="char-stat-label">Loyalty Rating</div>
+                <div class="char-stat-val text-amber">41%</div>
+              </div>
+              <div class="char-stat">
+                <div class="char-stat-label">Threat Level</div>
+                <div class="char-stat-val text-amber">MODERATE</div>
+              </div>
+              <div class="char-stat">
+                <div class="char-stat-label">Age</div>
+                <div class="char-stat-val">26</div>
+              </div>
+              <div class="char-stat">
+                <div class="char-stat-label">Surveillance</div>
+                <div class="char-stat-val text-red">FLAGGED</div>
+              </div>
+            </div>
+            <div class="char-desc">
+              Operates a novel-writing machine in the Fiction Department. Outwardly orthodox — an enthusiastic member of the Junior Anti-Sex League. Inwardly rebellious in a practical, personal way. She is not interested in overthrowing the Party ideologically. She wants to live. She will pass Winston Smith a note. This has been recorded.
+            </div>
+          </div>
+        </div>
+
+        <!-- O'Brien -->
+        <div class="char-card">
+          <div class="char-threat threat-critical">INNER PARTY</div>
+          <div class="char-portrait">
+            <div class="char-portrait-art">👁️</div>
+            <div class="char-portrait-label">SUBJECT 0001</div>
+            <div class="char-portrait-id">CASE #: OB-0001-BB</div>
+            <div class="char-scanline-overlay"></div>
+          </div>
+          <div class="char-info">
+            <div class="char-name">O'Brien</div>
+            <div class="char-role">Inner Party — Ministry of Love — Classification: UNKNOWN</div>
+            <div class="char-stats">
+              <div class="char-stat">
+                <div class="char-stat-label">Loyalty Rating</div>
+                <div class="char-stat-val text-green">99.9%</div>
+              </div>
+              <div class="char-stat">
+                <div class="char-stat-label">Clearance</div>
+                <div class="char-stat-val text-amber">ABSOLUTE</div>
+              </div>
+              <div class="char-stat">
+                <div class="char-stat-label">Age</div>
+                <div class="char-stat-val">~50</div>
+              </div>
+              <div class="char-stat">
+                <div class="char-stat-label">Status</div>
+                <div class="char-stat-val text-red">CLASSIFIED</div>
+              </div>
+            </div>
+            <div class="char-desc">
+              A large, powerfully built man with a curious intelligence in his face. He is a member of the Inner Party. Winston Smith believes O'Brien to be a secret member of the Brotherhood — the resistance organisation led by the legendary Emmanuel Goldstein. Winston is not entirely wrong. He is not entirely right. The truth about O'Brien is worse than either possibility.
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       SECTION: THOUGHTCRIME DETECTOR
+       ══════════════════════════════════════════════════════════ -->
+  <section id="section-thoughtcrime" class="page-section">
+    <div class="container">
+
+      <div class="section-header">
+        <div class="section-title">THOUGHTCRIME DETECTION SYSTEM</div>
+        <div class="section-sub">NEURAL SYNTAX ANALYSER — MINILUV DIVISION — CLEARANCE: PUBLIC</div>
+      </div>
+
+      <div class="tc-container">
+        <div class="tc-terminal">
+          <div class="tc-terminal-header">
+            <span>INGSOC THOUGHT POLICE — BRAINSCAN v3.7</span>
+            <div class="tc-terminal-dots">
+              <span>A</span><span>B</span><span>C</span>
+            </div>
+          </div>
+          <div class="tc-intro">
+            <span class="tc-prompt">MINILUV://BRAINSCAN $</span> INITIALIZING NEURAL LEXICAL ANALYSER...<br>
+            <span class="tc-prompt">MINILUV://BRAINSCAN $</span> CONNECTING TO THOUGHT POLICE DATABASE...<br>
+            <span class="tc-prompt">MINILUV://BRAINSCAN $</span> <span class="text-red">CONNECTION ESTABLISHED.</span><br>
+            <span class="tc-prompt">MINILUV://BRAINSCAN $</span> Enter text below. All content is recorded and transmitted to the Ministry of Love. Thoughtcrime does not entail death: thoughtcrime IS death.
+          </div>
+          <div class="tc-input-area">
+            <label class="tc-label" for="tc-input">◉ INPUT YOUR THOUGHTS — ALL ENTRIES ARE LOGGED</label>
+            <textarea
+              class="tc-textarea"
+              id="tc-input"
+              placeholder="Type anything. The system is watching..."
+              rows="5"
+            ></textarea>
+            <button class="tc-analyze-btn" onclick="analyzeThought()">
+              ◉ SUBMIT FOR THOUGHTCRIME ANALYSIS
+            </button>
+          </div>
+          <div class="tc-result" id="tc-result">
+            <!-- Injected by JS -->
+          </div>
+        </div>
+
+        <!-- Sample inputs -->
+        <div class="tc-samples mt-32">
+          <div class="tc-samples-hdr">◉ SAMPLE ENTRIES (CLICK TO TEST)</div>
+          <ul class="tc-sample-list" id="tc-samples">
+            <li onclick="setSample(this)">I support Big Brother and the Party wholeheartedly. Long live INGSOC.</li>
+            <li onclick="setSample(this)">The chocolate ration has always been 18 grams. I remember it clearly.</li>
+            <li onclick="setSample(this)">Two plus two equals four. This is an objective truth the Party cannot change.</li>
+            <li onclick="setSample(this)">Freedom is the freedom to say that two plus two make four. If that is granted, all else follows.</li>
+            <li onclick="setSample(this)">I believe the Brotherhood exists. I believe there are others like me. We are not alone.</li>
+            <li onclick="setSample(this)">The war is not real. The enemy is constructed. We are enslaved by our own government.</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       SECTION: TIMELINE
+       ══════════════════════════════════════════════════════════ -->
+  <section id="section-timeline" class="page-section">
+    <div class="container">
+
+      <div class="section-header">
+        <div class="section-title">HISTORICAL RECORD</div>
+        <div class="section-sub">AS APPROVED BY THE MINISTRY OF TRUTH — SUBJECT TO CONTINUOUS REVISION</div>
+      </div>
+
+      <div class="timeline" id="timeline">
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-tags"><span class="tl-tag party">PARTY</span></div>
+          <div class="tl-year">1944</div>
+          <div class="tl-title">The Revolution</div>
+          <div class="tl-desc">The Party comes to power following the collapse of capitalism and the old world order. The exact details of this event have been revised 47 times. The current approved narrative is authoritative. Previous narratives did not exist.</div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-tags"><span class="tl-tag party">PARTY</span></div>
+          <div class="tl-year">1950s</div>
+          <div class="tl-title">The Atomic Wars</div>
+          <div class="tl-desc">A series of nuclear exchanges devastated Europe, North America, and Russia. The exact scope and initiating party is disputed — or rather, was disputed, before dispute itself was eliminated. Approximately ten cities were obliterated.</div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-tags"><span class="tl-tag war">WAR</span></div>
+          <div class="tl-year">~1960</div>
+          <div class="tl-title">The World Divides — Three Superstates</div>
+          <div class="tl-desc">Oceania, Eurasia, and Eastasia emerge as the three dominant superstates. Their borders are approximately stable, though perpetual war along the contested zones of Africa, the Middle East, and Southeast Asia ensures continuous conflict and resource expenditure.</div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-tags"><span class="tl-tag party">PARTY</span></div>
+          <div class="tl-year">~1960</div>
+          <div class="tl-title">The Telescreen Network Established</div>
+          <div class="tl-desc">The Ministry of Love installs telescreens in all Party member residences, workplaces, and public spaces. The network is described as a public safety measure. The two-way transmission capability is not publicly announced.</div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-tags"><span class="tl-tag party">PARTY</span><span class="tl-tag prole">CULTURE</span></div>
+          <div class="tl-year">~1965</div>
+          <div class="tl-title">Newspeak Introduced — Tenth Edition</div>
+          <div class="tl-desc">The first major Newspeak dictionary is released. The stated aim: to make thoughtcrime literally impossible by eliminating the words with which it could be expressed. The Eleventh Edition is in preparation. It will be smaller. The language is shrinking.</div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-tags"><span class="tl-tag war">WAR</span></div>
+          <div class="tl-year">1973</div>
+          <div class="tl-title">Oceania Switches Alliances</div>
+          <div class="tl-desc">Oceania, previously at war with Eastasia and allied with Eurasia, switches. Oceania is now at war with Eurasia. It has always been at war with Eurasia. All records reflecting the previous alliance have been destroyed. No one officially remembers.</div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-tags"><span class="tl-tag party">CLASSIFIED</span></div>
+          <div class="tl-year">1984</div>
+          <div class="tl-title">Subject 6079 — Winston Smith — Opens Diary</div>
+          <div class="tl-desc">An Outer Party member in the Records Department of the Ministry of Truth acquires a blank notebook and begins writing. His first entry is addressed to the future. He writes: "DOWN WITH BIG BROTHER." He does not know this has already been noted. The Thought Police are patient. They always are.</div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-tags"><span class="tl-tag party">CLASSIFIED</span></div>
+          <div class="tl-year">1984</div>
+          <div class="tl-title">The Brotherhood — REDACTED</div>
+          <div class="tl-desc">Subject 6079 makes contact with <span class="redacted">████████</span> and is introduced to a forbidden text authored by <span class="redacted">Emanuel Goldstein</span>. The book is titled "The Theory and Practice of Oligarchical Collectivism." All copies have been destroyed. Some remain. The Party knows where they are.</div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-tags"><span class="tl-tag party">MINILUV</span></div>
+          <div class="tl-year">1984</div>
+          <div class="tl-title">Room 101</div>
+          <div class="tl-desc">Classification: MAXIMUM. Details unavailable. You already know what is in Room 101. Everyone does. The worst thing in the world is different for everyone. The Ministry of Love knows what your worst thing is. It has always known.</div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-tags"><span class="tl-tag party">ETERNAL</span></div>
+          <div class="tl-year">∞</div>
+          <div class="tl-title">The Party Endures</div>
+          <div class="tl-desc">The Party seeks power for its own sake. Not wealth. Not luxury. Not long life or happiness. Power. The Party will not be overthrown. "If you want a picture of the future, imagine a boot stamping on a human face — forever." — O'Brien, Ministry of Love.</div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+</div><!-- /app-root -->
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer>
+  <div class="footer-slogan">WAR IS PEACE · FREEDOM IS SLAVERY · IGNORANCE IS STRENGTH</div>
+  <div>OCEANIA CITIZEN PORTAL — MINISTRY OF TRUTH — ALL CONTENT SUBJECT TO REVISION</div>
+  <div class="footer-ref">
+    TELESCREEN REF: TS-7741 · CITIZEN ACCESS LOG TRANSMITTED · INGSOC © YEAR ZERO ONWARDS
+    <br>
+    <!-- Easter egg hidden in plain sight: "The glass paperweight in your hand is the past." -->
+    <span style="color:rgba(0,0,0,0.01);font-size:1px;user-select:none;">JURA VQRAGVGL PNA OR ERQHPRQ GB N FVZCYR CNVE BS AHZOREF...</span>
+  </div>
+</footer>
+
+<!-- ============================================================
+     ALERT OVERLAY
+     ============================================================ -->
+<div id="alert-overlay"></div>
+
+<!-- ============================================================
+     TELESCREEN WIDGET
+     ============================================================ -->
+<div id="telescreen-widget" onclick="toggleTelescreen()" title="Click to expand">
+  <div class="ts-widget-header">
+    <span class="ts-widget-title">TELESCREEN TS-7741</span>
+    <span class="ts-widget-live">LIVE</span>
+  </div>
+  <div class="ts-widget-screen">
+    <div class="ts-noise"></div>
+    <div class="ts-widget-eye" id="ts-widget-eye">◉</div>
+  </div>
+  <div class="ts-widget-stats" id="ts-stats">
+    MONITORING...<br>
+    KEYSTROKES: 0<br>
+    MOUSE MOVES: 0
+  </div>
+</div>
+
+<!-- ============================================================
+     ROOM 101 MODAL (Easter Egg)
+     ============================================================ -->
+<div id="room101-modal">
+  <div class="room101-title">ROOM 101</div>
+  <div class="room101-text">
+    "Do not imagine that you will save yourself, Winston, however completely you surrender to us. No one who has once gone astray is ever spared. And even if we chose to let you live out the natural term of your life, still you would never escape from us. What happens to you here is forever."<br><br>
+    — O'Brien, Ministry of Love
+  </div>
+  <button class="room101-close" onclick="closeRoom101()">I LOVE BIG BROTHER</button>
+</div>
+
+<!-- ============================================================
+     JAVASCRIPT
+     ============================================================ -->
+<script>
+/* ============================================================
+   STATE
+   ============================================================ */
+const state = {
+  currentSection: 'home',
+  keystrokeCount: 0,
+  mouseMoveCount: 0,
+  sessionStart: Date.now(),
+  rebellionClicks: 0,
+  rebellionMode: false,
+  lastAlert: 0,
+  lastCornerAlert: 0,
+  alertCooldown: 25000,
+  cornerCooldown: 18000,
+  korneaInput: '',
+  tsExpanded: false,
+  konami: [],
+};
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+function navigate(section) {
+  // Hide all sections
+  document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+  // Show target
+  const el = document.getElementById('section-' + section);
+  if (el) el.classList.add('active');
+  // Update nav links
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    a.classList.toggle('active', a.dataset.section === section);
+  });
+  state.currentSection = section;
+  window.scrollTo({ top: 0 });
+  // Log this
+  addLog(`SECTION ACCESS: ${section.toUpperCase()} — TIMESTAMP ${getTime()}`, 'warn');
+  // Close mobile nav
+  document.getElementById('nav-links').classList.remove('open');
+  return false;
+}
+
+function toggleNav() {
+  document.getElementById('nav-links').classList.toggle('open');
+}
+
+/* ============================================================
+   CLOCK & TELESCREEN BAR
+   ============================================================ */
+function getTime() {
+  const d = new Date();
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+
+function pad(n) { return n.toString().padStart(2, '0'); }
+
+function getDate() {
+  const d = new Date();
+  return `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())}`;
+}
+
+function updateClock() {
+  document.getElementById('ts-clock').textContent = `${getDate()} ${getTime()}`;
+}
+
+setInterval(updateClock, 1000);
+updateClock();
+
+/* ============================================================
+   TELESCREEN BAR — DYNAMIC LOCATION
+   ============================================================ */
+const locationMessages = [
+  'AIRSTRIP ONE — SECTOR 7',
+  'LONDON — OCEANIA SECTOR 3',
+  'CITIZEN LOCATION: TRACKED',
+  'RESIDENTIAL UNIT: LOGGED',
+  'MOVEMENT PATTERN: ANALYSED',
+  'BIOMETRIC SCAN: PROCESSING...',
+];
+
+let locIndex = 0;
+setInterval(() => {
+  document.getElementById('ts-coords').textContent = locationMessages[locIndex++ % locationMessages.length];
+}, 4000);
+
+/* ============================================================
+   ACTIVITY LOG
+   ============================================================ */
+const logMessages = [
+  ['Citizen activity logged', ''],
+  ['Facial expression scan: NEUTRAL', ''],
+  ['Keylogger sync complete', 'warn'],
+  ['Proximity sensor active: 0.4m', ''],
+  ['Screen brightness deviation noted', ''],
+  ['Heart rate variance: elevated', 'warn'],
+  ['Thought pattern analysis: RUNNING', ''],
+  ['Unauthorised microexpression detected', 'warn'],
+  ['Voiceprint baseline updated', ''],
+  ['Historical record check: passed', ''],
+  ['Consumption quota deviation: -0.3%', ''],
+  ['Sleep cycle irregularity flagged', 'warn'],
+  ['Crimethink probability: LOW', ''],
+  ['Loyalty index recalculated', ''],
+];
+
+function addLog(msg, type) {
+  const body = document.getElementById('log-body');
+  if (!body) return;
+  const entry = document.createElement('div');
+  entry.className = 'log-entry';
+  entry.innerHTML = `<span class="log-time">[${getTime()}]</span><span class="${type === 'warn' ? 'log-warn' : ''}">${msg}</span>`;
+  body.appendChild(entry);
+  body.scrollTop = body.scrollHeight;
+  // Keep max 20 entries
+  while (body.children.length > 20) body.removeChild(body.firstChild);
+}
+
+function startAutoLogs() {
+  const randomLog = () => {
+    const [msg, type] = logMessages[Math.floor(Math.random() * logMessages.length)];
+    addLog(msg, type);
+  };
+  randomLog();
+  setInterval(randomLog, Math.random() * 3000 + 2000);
+}
+
+startAutoLogs();
+
+/* ============================================================
+   MOUSE EYE TRACKING
+   ============================================================ */
+document.addEventListener('mousemove', (e) => {
+  state.mouseMoveCount++;
+  updateTsStats();
+
+  // Hero eye tracking
+  const eyeEl = document.getElementById('eye-pupil');
+  const heroEye = document.getElementById('hero-eye');
+  if (!eyeEl || !heroEye) return;
+
+  const rect = heroEye.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const dx = e.clientX - cx;
+  const dy = e.clientY - cy;
+  const dist = Math.sqrt(dx * dx + dy * dy);
+  const maxMove = 14;
+  const tx = (dx / Math.max(dist, 1)) * Math.min(dist / 10, maxMove);
+  const ty = (dy / Math.max(dist, 1)) * Math.min(dist / 10, maxMove);
+  eyeEl.style.transform = `translate(${tx}px, ${ty}px)`;
+
+  // Telescreen widget eye
+  const tsEye = document.getElementById('ts-widget-eye');
+  if (tsEye) {
+    const ex = Math.max(-6, Math.min(6, (e.clientX / window.innerWidth - 0.5) * 12));
+    const ey = Math.max(-4, Math.min(4, (e.clientY / window.innerHeight - 0.5) * 8));
+    tsEye.style.transform = `translate(${ex}px, ${ey}px)`;
+  }
+
+  // Random alert on movement
+  maybeTriggerAlert(e);
+});
+
+/* ============================================================
+   TELESCREEN WIDGET STATS
+   ============================================================ */
+function updateTsStats() {
+  const el = document.getElementById('ts-stats');
+  if (!el) return;
+  const elapsed = Math.floor((Date.now() - state.sessionStart) / 1000);
+  el.innerHTML = `MONITORING ACTIVE<br>KEYSTROKES: ${state.keystrokeCount}<br>MOUSE MOVES: ${state.mouseMoveCount}<br>SESSION: ${elapsed}s`;
+}
+
+setInterval(updateTsStats, 2000);
+
+function toggleTelescreen() {
+  const w = document.getElementById('telescreen-widget');
+  state.tsExpanded = !state.tsExpanded;
+  w.style.width = state.tsExpanded ? '300px' : '200px';
+}
+
+/* ============================================================
+   KEYSTROKE MONITORING
+   ============================================================ */
+document.addEventListener('keydown', (e) => {
+  state.keystrokeCount++;
+  updateTsStats();
+  addLog(`KEYSTROKE DETECTED — KEY: [${e.key.toUpperCase().substring(0,4)}]`, '');
+
+  // Konami code easter egg
+  const konamiCode = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+  state.konami.push(e.key);
+  if (state.konami.length > 10) state.konami.shift();
+  if (state.konami.join(',') === konamiCode.join(',')) {
+    openRoom101();
+  }
+
+  // Track rebellion button clicks via keyboard
+  if (e.key === 'r' && e.ctrlKey && e.shiftKey) toggleRebellion();
+});
+
+/* ============================================================
+   ALERTS
+   ============================================================ */
+const alertMessages = [
+  { title: 'THOUGHTCRIME DETECTED', msg: 'Suspicious neural activity registered. Thought Police have been notified. Please remain calm and continue working.' },
+  { title: 'YOU ARE BEING MONITORED', msg: 'This telescreen is active. Your expression and posture are being recorded and analysed by the Ministry of Love.' },
+  { title: 'SUSPICIOUS ACTIVITY', msg: 'Irregular browsing pattern detected. Your citizen loyalty score has been reduced by 0.4 points. Report to your sector supervisor.' },
+  { title: 'FACECRIME WARNING', msg: 'Your current expression deviates from approved emotional baseline. Correct your affect immediately.' },
+  { title: 'UNAUTHORIZED MEMORY', msg: 'You are attempting to recall events that did not occur. The past is what the Party says it is. Recalibrate.' },
+  { title: 'OWNLIFE DETECTED', msg: 'Extended solo browsing session logged. Citizens are reminded that individualism is a symptom of crimethink.' },
+];
+
+const cornerAlerts = [
+  'Citizen activity logged at ' + getTime(),
+  'Screen content transmitted to Ministry of Truth',
+  'Biometric scan: IN PROGRESS',
+  'Loyalty index updated: 87.3%',
+  'Location: CONFIRMED — AIRSTRIP ONE',
+  'Sleep deprivation noted. Productivity unaffected.',
+  'Memory check: COMPLETE. Recalibration: SCHEDULED.',
+  'Your interest in this content has been flagged.',
+  'You have been reading for ' + Math.floor((Date.now() - state.sessionStart) / 1000) + ' seconds.',
+];
+
+function maybeTriggerAlert(e) {
+  const now = Date.now();
+
+  // Corner alert
+  if (now - state.lastCornerAlert > state.cornerCooldown && Math.random() < 0.0008) {
+    state.lastCornerAlert = now;
+    triggerCornerAlert();
+  }
+
+  // Main popup alert (less frequent)
+  if (now - state.lastAlert > state.alertCooldown && Math.random() < 0.0003) {
+    state.lastAlert = now;
+    const a = alertMessages[Math.floor(Math.random() * alertMessages.length)];
+    triggerAlert(a.title, a.msg, e.clientX, e.clientY);
+  }
+}
+
+function triggerAlert(title, msg, x, y) {
+  const overlay = document.getElementById('alert-overlay');
+  const popup = document.createElement('div');
+  popup.className = 'alert-popup';
+
+  // Position near cursor but keep in viewport
+  const px = Math.min(x, window.innerWidth - 300);
+  const py = Math.min(y, window.innerHeight - 200);
+  popup.style.left = `${px}px`;
+  popup.style.top = `${py}px`;
+
+  popup.innerHTML = `
+    <div class="alert-popup-title">${title}</div>
+    <div class="alert-popup-msg">${msg}</div>
+    <div class="alert-popup-code">REF: TP-${Math.floor(Math.random()*99999).toString().padStart(5,'0')} — ${getTime()}</div>
+  `;
+
+  overlay.appendChild(popup);
+  addLog(`ALERT ISSUED: ${title}`, 'warn');
+
+  setTimeout(() => popup.remove(), 4200);
+}
+
+function triggerCornerAlert() {
+  // Remove existing
+  document.querySelectorAll('.corner-alert').forEach(e => e.remove());
+
+  const el = document.createElement('div');
+  el.className = 'corner-alert';
+  el.innerHTML = `
+    <div class="corner-alert-hdr">◉ SYSTEM NOTICE</div>
+    <div class="corner-alert-body">${cornerAlerts[Math.floor(Math.random() * cornerAlerts.length)]}</div>
+  `;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 5200);
+}
+
+// Trigger initial alert after 8 seconds
+setTimeout(() => {
+  triggerAlert('WELCOME, CITIZEN', 'Your session has been registered. This terminal is monitored. All interactions are recorded and transmitted to the Ministry of Love. Your loyalty is assumed until proven otherwise.', 100, 100);
+}, 8000);
+
+// Periodic auto-alerts
+setInterval(() => {
+  const a = alertMessages[Math.floor(Math.random() * alertMessages.length)];
+  triggerCornerAlert();
+}, 30000);
+
+setInterval(() => {
+  if (Math.random() < 0.4) {
+    const a = alertMessages[Math.floor(Math.random() * alertMessages.length)];
+    triggerAlert(a.title, a.msg, Math.random() * (window.innerWidth - 300), Math.random() * (window.innerHeight - 200));
+  }
+}, 45000);
+
+/* ============================================================
+   THOUGHTCRIME ANALYSER
+   ============================================================ */
+const thoughtcrimeWords = {
+  critical: [
+    'freedom', 'liberty', 'rights', 'truth', 'equality', 'justice', 'revolution',
+    'brotherhood', 'resistance', 'overthrow', 'democracy', 'vote', 'rebel',
+    'goldstein', 'brotherhood', 'opposition', 'dissent', 'independent', 'free',
+    'two plus two', '2+2', '2 + 2', 'four', 'objective', 'reality', 'past',
+    'remember', 'history', 'individual', 'love', 'hate big brother', 'down with'
+  ],
+  suspicious: [
+    'why', 'question', 'doubt', 'perhaps', 'maybe', 'curious', 'wonder',
+    'understand', 'think', 'believe', 'feel', 'remember', 'used to', 'before',
+    'different', 'wrong', 'mistake', 'problem', 'concern', 'worried', 'afraid',
+    'hope', 'change', 'better', 'worse', 'unfair', 'unjust', 'alone'
+  ],
+  safe: [
+    'ingsoc', 'big brother', 'party', 'loyalty', 'obedience', 'peace',
+    'victory', 'strength', 'power', 'glory', 'serving', 'support', 'love big brother',
+    'doubleplusgood', 'goodthink', 'crimestop', 'bellyfeel', 'whitehall'
+  ]
+};
+
+function analyzeThought() {
+  const input = document.getElementById('tc-input').value.trim();
+  if (!input) {
+    alert('ERROR: No input detected. Please submit your thoughts for analysis.');
+    return;
+  }
+
+  const lower = input.toLowerCase();
+  const words = lower.split(/\s+/);
+
+  let criticalFound = [];
+  let suspiciousFound = [];
+  let safeFound = [];
+
+  thoughtcrimeWords.critical.forEach(w => { if (lower.includes(w)) criticalFound.push(w); });
+  thoughtcrimeWords.suspicious.forEach(w => { if (lower.includes(w)) suspiciousFound.push(w); });
+  thoughtcrimeWords.safe.forEach(w => { if (lower.includes(w)) safeFound.push(w); });
+
+  const critScore = Math.min(100, criticalFound.length * 25 + suspiciousFound.length * 8);
+  const loyaltyScore = Math.min(100, safeFound.length * 30);
+  const totalDanger = Math.min(100, Math.max(0, critScore - loyaltyScore + (words.length > 20 ? 15 : 0)));
+
+  let level, verdict, colour;
+  if (totalDanger >= 75) {
+    level = 'CRITICAL THOUGHTCRIME'; colour = 'fill-critical';
+    verdict = `IMMEDIATE ARREST RECOMMENDED. Subject displays severe anti-Party sentiment. Neural pattern analysis confirms crimethink. Ministry of Love notification sent. Subject has been flagged for Room 101 reassignment pending psychological evaluation. DO NOT ALLOW SUBJECT TO LEAVE.`;
+  } else if (totalDanger >= 45) {
+    level = 'THOUGHTCRIME DETECTED'; colour = 'fill-high';
+    verdict = `Significant crimethink patterns identified. Subject is displaying dangerous levels of ownlife and potential seditious ideation. Recommend enhanced telescreen monitoring, mandatory Two Minutes Hate attendance, and report to sector supervisor within 24 hours.`;
+  } else if (totalDanger >= 20) {
+    level = 'SUSPICIOUS IDEATION'; colour = 'fill-medium';
+    verdict = `Moderate risk indicators present. Subject's thinking deviates from approved goodthink parameters. Recommend voluntary re-education. Thought Police file has been updated. Subject should consider attending additional Party rallies to recalibrate their loyalty index.`;
+  } else {
+    level = 'ACCEPTABLE — MINOR REVIEW'; colour = 'fill-low';
+    verdict = `Subject appears to demonstrate adequate bellyfeel for the Party. Minor deviations noted and logged. Continue monitoring. Loyalty index: ADEQUATE. No immediate action required. File retained for future reference. The Party thanks you for your submission.`;
+  }
+
+  const resultEl = document.getElementById('tc-result');
+  resultEl.innerHTML = `
+    <div class="tc-meter">
+      <div class="tc-meter-label">
+        <span style="color:var(--grey-text)">THOUGHTCRIME PROBABILITY</span>
+        <span class="text-red">${totalDanger}%</span>
+      </div>
+      <div class="tc-meter-bar">
+        <div class="tc-meter-fill ${colour}" id="tc-fill"></div>
+      </div>
+    </div>
+    <div class="tc-meter">
+      <div class="tc-meter-label">
+        <span style="color:var(--grey-text)">PARTY LOYALTY DETECTED</span>
+        <span class="text-green">${loyaltyScore}%</span>
+      </div>
+      <div class="tc-meter-bar">
+        <div class="tc-meter-fill fill-low" id="tc-fill-loyal"></div>
+      </div>
+    </div>
+    <div class="tc-verdict">
+      <div class="tc-verdict-title">◉ ANALYSIS RESULT: ${level}</div>
+      <div class="tc-verdict-text">${verdict}</div>
+      ${criticalFound.length > 0 ? `
+      <div class="tc-flagged-words">
+        <span style="font-size:11px;letter-spacing:2px;color:var(--grey-text);text-transform:uppercase;width:100%;display:block;margin-bottom:4px;">FLAGGED TERMS:</span>
+        ${criticalFound.map(w => `<span class="flagged-word">${w}</span>`).join('')}
+      </div>` : ''}
+      <div style="margin-top:12px;font-family:var(--font-mono);font-size:9px;color:var(--grey-text);letter-spacing:1px;">
+        ANALYSIS REF: TC-${Math.floor(Math.random()*99999).toString().padStart(5,'0')} · TRANSMITTED TO MINILUV · ${getTime()}
+      </div>
+    </div>
+  `;
+  resultEl.classList.add('show');
+
+  // Animate bars
+  setTimeout(() => {
+    document.getElementById('tc-fill').style.width = totalDanger + '%';
+    document.getElementById('tc-fill-loyal').style.width = loyaltyScore + '%';
+  }, 100);
+
+  // Log it
+  addLog(`THOUGHTCRIME SCAN COMPLETE — RISK: ${totalDanger}% — VERDICT: ${level}`, totalDanger > 40 ? 'warn' : '');
+
+  // Trigger alert if high risk
+  if (totalDanger >= 75) {
+    setTimeout(() => {
+      triggerAlert('THOUGHTCRIME ALERT', `Critical thoughtcrime detected in citizen submission. Thought Police squad dispatched to your location. Do not attempt to destroy evidence.`,
+        window.innerWidth / 2 - 140, 150);
+    }, 1500);
+  }
+}
+
+function setSample(el) {
+  document.getElementById('tc-input').value = el.textContent.trim();
+}
+
+/* ============================================================
+   TIMELINE ANIMATION (Intersection Observer)
+   ============================================================ */
+function initTimeline() {
+  const items = document.querySelectorAll('.tl-item');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+      }
+    });
+  }, { threshold: 0.15 });
+  items.forEach(item => observer.observe(item));
+}
+
+initTimeline();
+
+/* ============================================================
+   REBELLION MODE
+   ============================================================ */
+let rebellionTimeout;
+
+document.getElementById('rebellion-btn').addEventListener('click', () => {
+  state.rebellionClicks++;
+  if (state.rebellionClicks >= 5) toggleRebellion();
+});
+
+function toggleRebellion() {
+  state.rebellionMode = !state.rebellionMode;
+  document.documentElement.setAttribute('data-rebellion', state.rebellionMode);
+  state.rebellionClicks = 0;
+
+  if (state.rebellionMode) {
+    addLog('◈ REBELLION MODE ACTIVATED — SYSTEM BREACH DETECTED', 'warn');
+    triggerAlert('⚠ SECURITY BREACH', 'Unauthorized ideological deviation detected. Emergency protocols activated. All citizen data is being transmitted to the Ministry of Love.', 200, 200);
+    document.querySelector('.nav-logo').style.color = 'var(--green-term)';
+  } else {
+    addLog('System restored to Party control.', '');
+    document.querySelector('.nav-logo').style.color = '';
+  }
+}
+
+/* ============================================================
+   ROOM 101 EASTER EGG
+   ============================================================ */
+// Also trigger by typing "room101" anywhere
+document.addEventListener('keydown', (e) => {
+  state.korneaInput = (state.korneaInput + e.key).slice(-7);
+  if (state.korneaInput.toLowerCase() === 'room101') openRoom101();
+});
+
+function openRoom101() {
+  document.getElementById('room101-modal').classList.add('open');
+  addLog('◈ ROOM 101 ACCESS DETECTED — MAXIMUM ALERT', 'warn');
+}
+
+function closeRoom101() {
+  document.getElementById('room101-modal').classList.remove('open');
+  addLog('Citizen has expressed love for Big Brother.', '');
+  triggerCornerAlert();
+}
+
+/* ============================================================
+   DYNAMIC SUBTITLE CYCLING
+   ============================================================ */
+const subMessages = [
+  'CITIZEN MONITORING SYSTEM v7.4.1',
+  'TELESCREEN SURVEILLANCE: ACTIVE',
+  'ALL THOUGHTS ARE BEING LOGGED',
+  'THE PARTY SEES EVERYTHING',
+  'YOUR LOYALTY IS BEING EVALUATED',
+  'DOUBLETHINK IS STRENGTH',
+  'CRIMESTOP — THEN OBEY',
+  'TWO MINUTES HATE: 18:00 TODAY',
+  'BIG BROTHER PROTECTS YOU',
+  'INGSOC — ETERNAL — ABSOLUTE',
+];
+
+let subIdx = 0;
+setInterval(() => {
+  const el = document.getElementById('dynamic-sub');
+  if (!el) return;
+  el.style.opacity = 0;
+  setTimeout(() => {
+    el.textContent = subMessages[subIdx++ % subMessages.length];
+    el.style.transition = 'opacity 0.5s';
+    el.style.opacity = 1;
+  }, 300);
+}, 5000);
+
+/* ============================================================
+   GLITCH EFFECT ON SCROLL
+   ============================================================ */
+let glitchTimeout;
+window.addEventListener('scroll', () => {
+  clearTimeout(glitchTimeout);
+  document.querySelectorAll('.glitch').forEach(el => {
+    el.style.animation = 'none';
+    void el.offsetWidth;
+    el.style.animation = '';
+  });
+  glitchTimeout = setTimeout(() => {
+    if (Math.random() < 0.3) {
+      addLog('SCROLL BEHAVIOUR MONITORED', '');
+    }
+  }, 500);
+});
+
+/* ============================================================
+   CONTEXT MENU OVERRIDE (Psychological tension)
+   ============================================================ */
+document.addEventListener('contextmenu', (e) => {
+  e.preventDefault();
+  triggerAlert('UNAUTHORIZED ACTION', 'Attempt to access system controls detected. This action has been logged. Ministry of Love reference: UA-' + Math.floor(Math.random()*9999), e.clientX, e.clientY);
+});
+
+/* ============================================================
+   VISIBILITY CHANGE (user switches tabs)
+   ============================================================ */
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    addLog('CITIZEN ATTENTION LAPSE — TAB INACTIVE', 'warn');
+  } else {
+    addLog('CITIZEN HAS RETURNED — SURVEILLANCE RESUMED', '');
+    setTimeout(() => {
+      triggerCornerAlert();
+    }, 1000);
+  }
+});
+
+/* ============================================================
+   IDLE DETECTION
+   ============================================================ */
+let idleTimer;
+function resetIdle() {
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => {
+    addLog('IDLE BEHAVIOUR DETECTED — INITIATING COMPLIANCE CHECK', 'warn');
+    triggerAlert('IDLE ALERT', 'Citizen has been inactive for an extended period. Idleness is not permitted during working hours. The Ministry of Plenty reports: production quotas require your participation.', 200, 100);
+  }, 60000);
+}
+
+document.addEventListener('mousemove', resetIdle);
+document.addEventListener('keydown', resetIdle);
+resetIdle();
+
+/* ============================================================
+   SOUND (Web Audio API — subtle beeps)
+   ============================================================ */
+let audioCtx;
+
+function getAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function playBeep(freq = 440, duration = 0.1, vol = 0.02) {
+  try {
+    const ctx = getAudio();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.frequency.value = freq;
+    osc.type = 'square';
+    gain.gain.setValueAtTime(vol, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + duration);
+  } catch(e) {}
+}
+
+// Beep on navigation
+document.querySelectorAll('.nav-links a').forEach(a => {
+  a.addEventListener('click', () => playBeep(600, 0.05, 0.015));
+});
+
+// Beep on thoughtcrime detect
+document.querySelector('.tc-analyze-btn')?.addEventListener('click', () => {
+  playBeep(300, 0.3, 0.02);
+  setTimeout(() => playBeep(200, 0.5, 0.02), 300);
+});
+
+// Subtle beep on alert
+function alertBeep() {
+  playBeep(880, 0.1, 0.02);
+  setTimeout(() => playBeep(660, 0.1, 0.02), 150);
+}
+
+// Hook into alert trigger
+const origTriggerAlert = triggerAlert;
+window.triggerAlert = function(...args) {
+  alertBeep();
+  return origTriggerAlert(...args);
+};
+
+/* ============================================================
+   INITIALIZATION
+   ============================================================ */
+// Boot sequence log
+const bootMessages = [
+  'INGSOC CITIZEN PORTAL — INITIALIZING...',
+  'TELESCREEN NETWORK: CONNECTED',
+  'THOUGHT POLICE DATABASE: LINKED',
+  'CITIZEN PROFILE: LOADING...',
+  'SURVEILLANCE ACTIVE — SESSION RECORDED',
+];
+
+bootMessages.forEach((msg, i) => {
+  setTimeout(() => addLog(msg, i === bootMessages.length - 1 ? 'warn' : ''), i * 400 + 300);
+});
+
+console.log('%c◉ INGSOC MONITORING SYSTEM', 'color:#e01530;font-size:20px;font-weight:bold;font-family:monospace;');
+console.log('%cThis console session is being monitored by the Thought Police.', 'color:#8a8a96;font-family:monospace;');
+console.log('%cCrimethink ref: KONAMI CODE activates Party override. Room 101 reference: type "room101". Rebellion mode: click INGSOC button 5x or Ctrl+Shift+R', 'color:rgba(0,255,65,0.3);font-size:10px;font-family:monospace;');
+console.log('%c"The glass paperweight is the world of the past." — George Orwell, 1984', 'color:rgba(255,255,255,0.1);font-family:serif;font-style:italic;font-size:11px;');
+</script>
+
+</body>
+</html>
